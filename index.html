@@ -50,7 +50,7 @@
       position: sticky;
       top: 0;
       z-index: 20;
-      background: rgba(15, 17, 21, 0.9);
+      background: rgba(15, 17, 21, 0.92);
       backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--border);
       padding: 14px 16px;
@@ -58,15 +58,21 @@
       align-items: center;
       justify-content: space-between;
     }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand svg {
+      width: 26px;
+      height: 26px;
+      flex-shrink: 0;
+    }
     header h1 {
       margin: 0;
       font-size: 1.15rem;
       font-weight: 700;
       letter-spacing: -0.02em;
-    }
-    .header-sub {
-      font-size: 0.78rem;
-      color: var(--muted);
     }
 
     main {
@@ -106,6 +112,8 @@
 
     input, select, textarea {
       width: 100%;
+      max-width: 100%;
+      min-width: 0;
       background: var(--surface-2);
       border: 1px solid var(--border);
       color: var(--text);
@@ -114,10 +122,19 @@
       font-size: 0.95rem;
       outline: none;
     }
+    input[type="date"], input[type="time"] {
+      padding: 10px 8px;
+      font-size: 0.88rem;
+    }
     input:focus, select:focus, textarea:focus { border-color: var(--accent); }
 
-    .row { display: flex; gap: 8px; align-items: flex-end; }
-    .row > * { flex: 1; min-width: 0; }
+    .row {
+      display: flex;
+      gap: 8px;
+      align-items: flex-end;
+      flex-wrap: nowrap;
+    }
+    .row > * { flex: 1 1 0; min-width: 0; }
 
     button {
       background: var(--surface-2);
@@ -135,6 +152,19 @@
     .btn-indigo { background: var(--indigo); color: #fff; border-color: transparent; }
     .btn-danger { background: rgba(239, 68, 68, 0.14); color: #f87171; border-color: rgba(239, 68, 68, 0.3); }
     .btn-sm { padding: 6px 10px; font-size: 0.8rem; border-radius: 10px; }
+
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 32px;
+      height: 32px;
+      padding: 0;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      line-height: 1;
+      flex-shrink: 0;
+    }
 
     .chip {
       display: inline-flex;
@@ -179,25 +209,24 @@
     .task-title { font-size: 0.94rem; font-weight: 500; word-break: break-word; }
     .task-title.done { text-decoration: line-through; color: var(--muted); }
     .task-meta { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
-    .task-actions { display: flex; gap: 4px; flex-shrink: 0; }
+    .task-actions { display: flex; gap: 6px; flex-shrink: 0; }
 
-    .cat-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .cat-pills { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
     .cat-pill {
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      padding: 5px 10px;
+      padding: 4px 6px 4px 12px;
       border-radius: 999px;
       background: var(--surface-2);
       border: 1px solid var(--border);
-      font-size: 0.8rem;
+      font-size: 0.82rem;
     }
-    .cat-pill button {
-      border: none;
-      background: transparent;
-      padding: 0 2px;
-      font-size: 0.78rem;
-      color: var(--muted);
+    .cat-pill .icon-btn {
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      font-size: 0.75rem;
     }
 
     .progress-bar {
@@ -277,8 +306,16 @@
       border-radius: 14px;
       padding: 12px;
     }
-    .stat-val { font-size: 1.45rem; font-weight: 700; color: var(--accent); }
+    .stat-val { font-size: 1.4rem; font-weight: 700; color: var(--accent); }
     .stat-lbl { font-size: 0.75rem; color: var(--muted); margin-top: 2px; }
+
+    .milestone-item {
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      margin-bottom: 8px;
+    }
 
     nav.bottom-nav {
       position: fixed;
@@ -307,7 +344,7 @@
       border-radius: 10px;
     }
     .nav-btn.active { color: var(--accent); background: var(--accent-soft); }
-    .nav-icon { font-size: 1.15rem; line-height: 1; }
+    .nav-btn svg { width: 20px; height: 20px; }
 
     /* Modal */
     .modal-backdrop {
@@ -339,15 +376,19 @@
 <body>
 
 <header>
-  <div>
+  <div class="brand">
+    <svg viewBox="0 0 512 512" aria-hidden="true">
+      <rect width="512" height="512" rx="116" fill="#171a21"/>
+      <path d="M126 154 L256 382 L386 154 L334 154 L256 292 L178 154 Z" fill="#10b981"/>
+      <circle cx="386" cy="154" r="22" fill="#171a21" stroke="#34d399" stroke-width="12"/>
+    </svg>
     <h1>Vector</h1>
-    <div class="header-sub" id="headerSubtitle">Capture · Align · Focus · Log</div>
   </div>
   <span class="chip chip-green" id="weekBadge">KW —</span>
 </header>
 
 <main>
-  <!-- TAB 1: BRAINDUMP -->
+  <!-- TAB 1: BRAINDUMP (rein Aufgaben + optionaler Reminder, losgelöst von Fokus/Routinen) -->
   <section id="tab-inbox" class="tab-view active">
     <div class="card">
       <div class="card-title">Braindump</div>
@@ -374,7 +415,7 @@
     </div>
   </section>
 
-  <!-- TAB 2: ROUTINEN & KATEGORIEN -->
+  <!-- TAB 2: ROUTINEN (Input-Aufbau + Kategorien) -->
   <section id="tab-routines" class="tab-view">
     <div class="card">
       <div class="card-title">Neue Routine</div>
@@ -409,7 +450,7 @@
       <div class="card-title">Kategorien</div>
       <div class="row">
         <input type="text" id="newCategoryInput" placeholder="Neue Kategorie" />
-        <button class="btn-sm btn-primary" style="flex:0 0 auto; height:40px;" onclick="addCategory()">+</button>
+        <button class="icon-btn btn-primary" style="width:42px; height:42px;" onclick="addCategory()">+</button>
       </div>
       <div class="cat-pills" id="categoryManager"></div>
     </div>
@@ -417,7 +458,7 @@
     <div id="routineList"></div>
   </section>
 
-  <!-- TAB 3: FOKUS -->
+  <!-- TAB 3: FOKUS (nur Routinen-Input & Logbuch) -->
   <section id="tab-focus" class="tab-view">
     <div class="card">
       <div class="card-title">Fokus-Session</div>
@@ -430,7 +471,7 @@
             <option value="stopwatch">Stoppuhr</option>
           </select>
         </div>
-        <div>
+        <div id="durationField">
           <label class="field-label" for="pomodoroMins">Dauer (Min.)</label>
           <input type="number" id="pomodoroMins" min="1" max="180" value="25" onchange="changeTimerMode()" />
         </div>
@@ -466,29 +507,34 @@
     </div>
   </section>
 
-  <!-- TAB 4: ANALYSE -->
+  <!-- TAB 4: ANALYSE (nur Routinen-Input & Momentum) -->
   <section id="tab-stats" class="tab-view">
     <div class="stat-grid">
       <div class="stat-box">
         <div class="stat-val" id="statWeekTime">0 Min</div>
-        <div class="stat-lbl">Diese Woche</div>
+        <div class="stat-lbl">Input diese Woche</div>
       </div>
       <div class="stat-box">
-        <div class="stat-val" id="statTotalTime">0 Std</div>
-        <div class="stat-lbl">Gesamt</div>
+        <div class="stat-val" id="statDelta">+0%</div>
+        <div class="stat-lbl">vs. Vorwoche</div>
       </div>
       <div class="stat-box">
-        <div class="stat-val" id="statHitRate">0%</div>
-        <div class="stat-lbl">Zielquote</div>
+        <div class="stat-val" id="statActiveWeeks">0/4</div>
+        <div class="stat-lbl">Aktive Wochen</div>
       </div>
       <div class="stat-box">
-        <div class="stat-val" id="statDoneTasks">0</div>
-        <div class="stat-lbl">Erledigt</div>
+        <div class="stat-val" id="statTotalHours">0.0 h</div>
+        <div class="stat-lbl">Kumulierter Input</div>
       </div>
     </div>
 
     <div class="card">
-      <div class="card-title">Kategorien (Woche)</div>
+      <div class="card-title">Nächste Meilensteine</div>
+      <div id="milestoneList"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Input nach Kategorie (Woche)</div>
       <div id="categoryBars"></div>
     </div>
 
@@ -507,7 +553,7 @@
   <div class="modal-card">
     <div class="card-title">
       <span id="modalTitle">Bearbeiten</span>
-      <button class="btn-sm" onclick="closeModal()">×</button>
+      <button class="icon-btn" onclick="closeModal()">×</button>
     </div>
     <div id="modalBody"></div>
     <div class="row mt-8">
@@ -519,21 +565,38 @@
 
 <nav class="bottom-nav">
   <button class="nav-btn active" data-tab="inbox" onclick="switchTab('inbox')">
-    <span class="nav-icon">📥</span><span>Braindump</span>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <polyline points="22 12 16 12 14 15 10 15 8 12 2 12"></polyline>
+      <path d="M5.45 5.11L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"></path>
+    </svg>
+    <span>Braindump</span>
   </button>
   <button class="nav-btn" data-tab="routines" onclick="switchTab('routines')">
-    <span class="nav-icon">🎯</span><span>Routinen</span>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M4 20L20 4"></path>
+      <polyline points="12 4 20 4 20 12"></polyline>
+    </svg>
+    <span>Routinen</span>
   </button>
   <button class="nav-btn" data-tab="focus" onclick="switchTab('focus')">
-    <span class="nav-icon">⏱️</span><span>Fokus</span>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="9"></circle>
+      <polyline points="12 7 12 12 15.5 14"></polyline>
+    </svg>
+    <span>Fokus</span>
   </button>
   <button class="nav-btn" data-tab="stats" onclick="switchTab('stats')">
-    <span class="nav-icon">📊</span><span>Analyse</span>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <line x1="6" y1="20" x2="6" y2="12"></line>
+      <line x1="12" y1="20" x2="12" y2="6"></line>
+      <line x1="18" y1="20" x2="18" y2="10"></line>
+    </svg>
+    <span>Analyse</span>
   </button>
 </nav>
 
 <script>
-  const STORAGE_KEY = 'vector_v2_data';
+  const STORAGE_KEY = 'vector_v3_data';
   const CIRCUMFERENCE = 2 * Math.PI * 52;
   const firedReminders = new Set();
 
@@ -559,7 +622,7 @@
 
   function defaultData() {
     return {
-      categories: ['Sport', 'Lesen', 'Projekt', 'Alltag'],
+      categories: ['Sport', 'Lesen', 'Projekt'],
       tasks: [
         { id: 't1', title: 'Steuerbelege sortieren', reminderDate: '', reminderTime: '', done: false, createdAt: Date.now() }
       ],
@@ -574,8 +637,11 @@
   function loadData() {
     const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
     if (!raw) return defaultData();
+    const cats = Array.isArray(raw.categories) && raw.categories.length
+      ? raw.categories.filter(c => c !== 'Alltag')
+      : ['Sport', 'Lesen', 'Projekt'];
     return {
-      categories: Array.isArray(raw.categories) && raw.categories.length ? raw.categories : ['Sport', 'Lesen', 'Projekt', 'Alltag'],
+      categories: cats.length ? cats : ['Sport', 'Lesen', 'Projekt'],
       tasks: Array.isArray(raw.tasks) ? raw.tasks.map(t => ({
         id: t.id,
         title: t.title,
@@ -664,16 +730,6 @@
     renderAll();
   }
 
-  function focusTask(title, routineId = null) {
-    switchTab('focus');
-    const sel = document.getElementById('focusTarget');
-    if (routineId) {
-      sel.value = `routine:${routineId}`;
-    } else {
-      sel.value = `task:${title}`;
-    }
-  }
-
   // Categories
   function addCategory() {
     const input = document.getElementById('newCategoryInput');
@@ -687,7 +743,7 @@
 
   function deleteCategory(name) {
     if (data.categories.length <= 1) return;
-    const fallback = data.categories.find(c => c !== name) || 'Alltag';
+    const fallback = data.categories.find(c => c !== name) || data.categories[0];
     data.categories = data.categories.filter(c => c !== name);
     data.routines.forEach(r => { if (r.category === name) r.category = fallback; });
     data.logs.forEach(l => { if (l.category === name) l.category = fallback; });
@@ -734,6 +790,12 @@
     renderAll();
   }
 
+  function focusRoutine(id) {
+    switchTab('focus');
+    const sel = document.getElementById('focusTarget');
+    sel.value = `routine:${id}`;
+  }
+
   function deleteRoutine(id) {
     data.routines = data.routines.filter(x => x.id !== id);
     save();
@@ -757,7 +819,7 @@
     if (type === 'task') {
       const t = data.tasks.find(x => x.id === id);
       if (!t) return;
-      titleEl.textContent = 'Eintrag bearbeiten';
+      titleEl.textContent = 'Aufgabe bearbeiten';
       bodyEl.innerHTML = `
         <label class="field-label">Titel</label>
         <input type="text" id="editTaskTitle" value="${escapeHtml(t.title)}" />
@@ -808,7 +870,7 @@
     } else if (type === 'log') {
       const l = data.logs.find(x => x.id === id);
       if (!l) return;
-      titleEl.textContent = 'Logbuch-Eintrag bearbeiten';
+      titleEl.textContent = 'Logbuch bearbeiten';
       bodyEl.innerHTML = `
         <label class="field-label">Titel</label>
         <input type="text" id="editLogTitle" value="${escapeHtml(l.title)}" />
@@ -901,6 +963,8 @@
   }
 
   function changeTimerMode() {
+    const mode = document.getElementById('timerMode').value;
+    document.getElementById('durationField').style.display = mode === 'stopwatch' ? 'none' : '';
     if (timerRunning) return;
     updateTimerDisplay();
   }
@@ -930,7 +994,7 @@
     resetTimer();
     document.getElementById('timerMode').value = 'pomodoro';
     document.getElementById('pomodoroMins').value = mins;
-    updateTimerDisplay();
+    changeTimerMode();
     toggleTimer();
   }
 
@@ -974,16 +1038,14 @@
   function finishAndLogSession() {
     const elapsedMin = Math.max(1, Math.round(getElapsedMs() / 60000));
     const val = document.getElementById('focusTarget').value;
-    let title = 'Fokus-Session';
-    let category = data.categories[0] || 'Alltag';
+    let title = 'Freie Routine-Session';
+    let category = data.categories[0] || 'Projekt';
     let routineId = null;
 
     if (val.startsWith('routine:')) {
       routineId = val.replace('routine:', '');
       const r = data.routines.find(x => x.id === routineId);
       if (r) { title = r.title; category = r.category; }
-    } else if (val.startsWith('task:')) {
-      title = val.replace('task:', '');
     }
 
     data.logs.unshift({
@@ -1029,8 +1091,9 @@
 
     document.getElementById('categoryManager').innerHTML = data.categories.map(c => `
       <span class="cat-pill">
-        <span onclick="openEditModal('category', '${escapeHtml(c).replace(/'/g, "\\'")}')" style="cursor:pointer">${escapeHtml(c)}</span>
-        ${data.categories.length > 1 ? `<button onclick="deleteCategory('${escapeHtml(c).replace(/'/g, "\\'")}')" title="Löschen">×</button>` : ''}
+        <span>${escapeHtml(c)}</span>
+        <button class="icon-btn" onclick="openEditModal('category', '${escapeHtml(c).replace(/'/g, "\\'")}')" title="Bearbeiten">✎</button>
+        ${data.categories.length > 1 ? `<button class="icon-btn btn-danger" onclick="deleteCategory('${escapeHtml(c).replace(/'/g, "\\'")}')" title="Löschen">×</button>` : ''}
       </span>
     `).join('');
 
@@ -1051,9 +1114,8 @@
             ${reminderLabel ? `<div class="task-meta"><span class="chip chip-amber">⏰ ${reminderLabel}</span></div>` : ''}
           </div>
           <div class="task-actions">
-            ${!t.done ? `<button class="btn-sm" onclick="focusTask('${escapeHtml(t.title).replace(/'/g, "\\'")}')">⏱️</button>` : ''}
-            <button class="btn-sm" onclick="openEditModal('task', '${t.id}')">✎</button>
-            <button class="btn-sm btn-danger" onclick="deleteTask('${t.id}')">×</button>
+            <button class="icon-btn" onclick="openEditModal('task', '${t.id}')" title="Bearbeiten">✎</button>
+            <button class="icon-btn btn-danger" onclick="deleteTask('${t.id}')" title="Löschen">×</button>
           </div>
         </div>
       `;
@@ -1062,7 +1124,6 @@
     // 2. Routines
     const weekKeys = getLastNWeekKeys(4);
     const routineList = document.getElementById('routineList');
-    let routinesHitThisWeek = 0;
 
     routineList.innerHTML = data.routines.map(r => {
       const allLogs = data.logs.filter(l => l.routineId === r.id);
@@ -1078,10 +1139,8 @@
 
       const curVal = wkValues[wkValues.length - 1];
       const pct = Math.min(100, Math.round((curVal / r.target) * 100));
-      if (curVal >= r.target) routinesHitThisWeek++;
-
       const unit = r.type === 'time' ? 'Min.' : 'x';
-      const weeksHitCount = wkValues.filter(v => v >= r.target).length;
+      const activeWeeks = wkValues.filter(v => v > 0).length;
       const maxBar = Math.max(r.target, ...wkValues, 1);
 
       return `
@@ -1094,8 +1153,8 @@
             <div class="progress-fill" style="width:${pct}%"></div>
           </div>
           <div class="muted">
-            Gesamt: <strong>${(totalMins / 60).toFixed(1)} Std.</strong> (${totalCount}x) ·
-            <strong>${weeksHitCount}/4 Wochen</strong>
+            Input gesamt: <strong>${(totalMins / 60).toFixed(1)} h</strong> (${totalCount}x) ·
+            Aktiv in <strong>${activeWeeks}/4 Wochen</strong>
           </div>
           <div class="mini-bars">
             ${wkValues.map((v, idx) => {
@@ -1110,21 +1169,20 @@
           </div>
           <div class="row mt-8">
             <button class="btn-sm btn-primary" onclick="quickLogRoutine('${r.id}', ${r.minStep})">+${r.type === 'time' ? r.minStep + ' Min.' : '1x'}</button>
-            <button class="btn-sm btn-indigo" onclick="focusTask('${escapeHtml(r.title).replace(/'/g, "\\'")}', '${r.id}')">Fokus</button>
-            <button class="btn-sm" style="flex:0" onclick="openEditModal('routine', '${r.id}')">✎</button>
-            <button class="btn-sm btn-danger" style="flex:0" onclick="deleteRoutine('${r.id}')">×</button>
+            <button class="btn-sm btn-indigo" onclick="focusRoutine('${r.id}')">Fokus</button>
+            <button class="icon-btn" onclick="openEditModal('routine', '${r.id}')" title="Bearbeiten">✎</button>
+            <button class="icon-btn btn-danger" onclick="deleteRoutine('${r.id}')" title="Löschen">×</button>
           </div>
         </div>
       `;
     }).join('');
 
-    // 3. Focus Dropdown
+    // 3. Focus Dropdown (nur Routinen)
     const focusSel = document.getElementById('focusTarget');
     const prevVal = focusSel.value;
     focusSel.innerHTML = [
-      `<option value="free">Freie Session</option>`,
-      ...data.routines.map(r => `<option value="routine:${r.id}">${escapeHtml(r.title)} (${escapeHtml(r.category)})</option>`),
-      ...data.tasks.filter(t => !t.done).map(t => `<option value="task:${escapeHtml(t.title)}">${escapeHtml(t.title)}</option>`)
+      `<option value="free">Freie Routine-Session</option>`,
+      ...data.routines.map(r => `<option value="routine:${r.id}">${escapeHtml(r.title)} (${escapeHtml(r.category)})</option>`)
     ].join('');
     if ([...focusSel.options].some(o => o.value === prevVal)) focusSel.value = prevVal;
 
@@ -1142,23 +1200,57 @@
           </div>
         </div>
         <div class="task-actions">
-          <button class="btn-sm" onclick="openEditModal('log', '${l.id}')">✎</button>
-          <button class="btn-sm btn-danger" onclick="deleteLog('${l.id}')">×</button>
+          <button class="icon-btn" onclick="openEditModal('log', '${l.id}')" title="Bearbeiten">✎</button>
+          <button class="icon-btn btn-danger" onclick="deleteLog('${l.id}')" title="Löschen">×</button>
         </div>
       </div>
     `).join('') : '<div class="muted">Noch keine Einträge.</div>';
 
-    // 5. Stats
-    const wkLogs = data.logs.filter(l => l.weekKey === currentWeek);
+    // 5. Analyse (nur Routinen-Input)
+    const prevWeekKey = getISOWeekKey(new Date(Date.now() - 7 * 86400000));
+    const routineLogs = data.logs.filter(l => Boolean(l.routineId) || data.categories.includes(l.category));
+    const wkLogs = routineLogs.filter(l => l.weekKey === currentWeek);
+    const prevWkLogs = routineLogs.filter(l => l.weekKey === prevWeekKey);
+
     const wkMins = wkLogs.reduce((s, l) => s + l.minutes, 0);
-    const totalMinsAll = data.logs.reduce((s, l) => s + l.minutes, 0);
-    const hitRate = data.routines.length ? Math.round((routinesHitThisWeek / data.routines.length) * 100) : 0;
+    const prevMins = prevWkLogs.reduce((s, l) => s + l.minutes, 0);
+    const totalMinsAll = routineLogs.reduce((s, l) => s + l.minutes, 0);
+
+    let deltaText = '—';
+    if (prevMins > 0) {
+      const diff = Math.round(((wkMins - prevMins) / prevMins) * 100);
+      deltaText = `${diff >= 0 ? '+' : ''}${diff}%`;
+    } else if (wkMins > 0) {
+      deltaText = 'Neu';
+    }
+
+    const activeWeeksCount = weekKeys.filter(wk => routineLogs.some(l => l.weekKey === wk && l.minutes > 0)).length;
 
     document.getElementById('statWeekTime').textContent = `${wkMins} Min`;
-    document.getElementById('statTotalTime').textContent = `${(totalMinsAll / 60).toFixed(1)} Std`;
-    document.getElementById('statHitRate').textContent = `${hitRate}%`;
-    document.getElementById('statDoneTasks').textContent = data.tasks.filter(t => t.done).length;
+    document.getElementById('statDelta').textContent = deltaText;
+    document.getElementById('statActiveWeeks').textContent = `${activeWeeksCount}/4`;
+    document.getElementById('statTotalHours').textContent = `${(totalMinsAll / 60).toFixed(1)} h`;
 
+    // Meilensteine (kumulierte Stunden pro Routine)
+    const milestonesEl = document.getElementById('milestoneList');
+    milestonesEl.innerHTML = data.routines.length ? data.routines.map(r => {
+      const mins = routineLogs.filter(l => l.routineId === r.id).reduce((s, l) => s + l.minutes, 0);
+      const nextHour = (Math.floor(mins / 60) + 1) * 60;
+      const remaining = nextHour - mins;
+      const pct = Math.min(100, Math.round(((mins % 60) / 60) * 100));
+      return `
+        <div class="milestone-item">
+          <div class="row" style="justify-content:space-between; font-size:0.84rem;">
+            <strong>${escapeHtml(r.title)}</strong>
+            <span class="chip chip-green">Nächste Stufe: ${nextHour / 60} h</span>
+          </div>
+          <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+          <div class="muted">Noch ${remaining} Min. bis zum nächsten Stunden-Meilenstein (${(mins / 60).toFixed(1)} h gesamt)</div>
+        </div>
+      `;
+    }).join('') : '<div class="muted">Noch keine Routinen angelegt.</div>';
+
+    // Kategorien (nur Routinen-Kategorien)
     const catTotals = data.categories.map(c => ({
       name: c,
       mins: wkLogs.filter(l => l.category === c).reduce((s, l) => s + l.minutes, 0)
@@ -1216,7 +1308,7 @@
   }
 
   updateRoutineHints();
-  updateTimerDisplay();
+  changeTimerMode();
   renderAll();
   checkDueReminders();
   setInterval(checkDueReminders, 30000);
