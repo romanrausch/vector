@@ -3,8 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#0f1115" />
+  <meta name="theme-color" content="#0d131d" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
   <link rel="manifest" href="manifest.json" />
   <title>Vector</title>
   <style>
@@ -60,7 +61,7 @@
       justify-content: space-between;
     }
     .brand { display: flex; align-items: center; gap: 10px; }
-    .brand svg { width: 28px; height: 28px; border-radius: 8px; flex-shrink: 0; }
+    .brand img { width: 28px; height: 28px; border-radius: 8px; flex-shrink: 0; display: block; }
     header h1 { margin: 0; font-size: 1.15rem; font-weight: 700; letter-spacing: -0.02em; }
 
     main { max-width: 580px; margin: 0 auto; padding: 14px 14px 28px; }
@@ -279,13 +280,7 @@
 
 <header>
   <div class="brand">
-    <svg viewBox="0 0 512 512" aria-hidden="true">
-      <rect width="512" height="512" rx="124" fill="#0d131d"/>
-      <path d="M148 164 L256 356 L364 164" fill="none" stroke="#34d399" stroke-width="44" stroke-linecap="round" stroke-linejoin="round"/>
-      <circle cx="148" cy="164" r="24" fill="#0d131d" stroke="#34d399" stroke-width="18"/>
-      <circle cx="364" cy="164" r="24" fill="#0d131d" stroke="#38bdf8" stroke-width="18"/>
-      <circle cx="256" cy="356" r="26" fill="#34d399"/>
-    </svg>
+    <img src="./icon.svg" alt="Vector Icon" />
     <h1>Vector</h1>
   </div>
   <span class="chip chip-green" id="weekBadge">KW —</span>
@@ -858,7 +853,7 @@
     } else if (curMin > 0) delta = 'Neu';
     document.getElementById('statDelta').textContent = delta;
 
-    // Donut (100% non-overlapping)
+    // Donut
     const buckets = new Map();
     curLogs.forEach(l => {
       const r = data.routines.find(x => x.id === l.routineId);
@@ -921,15 +916,29 @@
       <div class="tod-cell"><div class="tod-val">${tod[i]}m</div><div class="tod-lbl">${lbl}</div></div>`).join('');
   }
 
+  function exportData() {
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `vector-backup-${getISOWeekKey()}.json`;
+    a.click();
+  }
+
+  function resetAllData() {
+    if (!confirm('Alle lokalen Daten löschen?')) return;
+    localStorage.removeItem(STORAGE_KEY);
+    data = defaultData();
+    save();
+    renderAll();
+  }
+
   function renderAll() {
     const curWeek = getISOWeekKey();
     document.getElementById('weekBadge').textContent = curWeek;
 
-    // Datalist for optional tags
     const tags = [...new Set(data.routines.map(r => r.tag).filter(Boolean))];
     document.getElementById('tagSuggestions').innerHTML = tags.map(t => `<option value="${escapeHtml(t)}"></option>`).join('');
 
-    // Braindump
     const openTasks = data.tasks.filter(t => !t.done).length;
     document.getElementById('openTaskCount').textContent = String(openTasks);
     const sorted = [...data.tasks].sort((a, b) => Number(a.done) - Number(b.done));
@@ -949,7 +958,6 @@
         </div>`;
     }).join('') : '<div class="muted">Leer.</div>';
 
-    // Routines
     document.getElementById('routineList').innerHTML = data.routines.map(r => {
       const rLogs = data.logs.filter(l => l.routineId === r.id);
       const wkMin = rLogs.filter(l => getISOWeekKey(new Date(l.ts)) === curWeek).reduce((s, l) => s + l.durationMin, 0);
@@ -973,7 +981,6 @@
         </div>`;
     }).join('');
 
-    // Limits
     document.getElementById('limitList').innerHTML = data.limits.length ? data.limits.map(l => `
       <div class="item-row">
         <div class="item-body">
@@ -990,13 +997,11 @@
         </div>
       </div>`).join('') : '<div class="muted">Keine Limits angelegt.</div>';
 
-    // Focus select
     const sel = document.getElementById('focusRoutine');
     const prev = sel.value;
     sel.innerHTML = `<option value="">Freie Session</option>` + data.routines.map(r => `<option value="${r.id}">${escapeHtml(r.title)}</option>`).join('');
     if ([...sel.options].some(o => o.value === prev)) sel.value = prev;
 
-    // Logbook
     document.getElementById('logList').innerHTML = data.logs.slice(0, 15).length ? data.logs.slice(0, 15).map(l => `
       <div class="item-row">
         <div class="item-body">
