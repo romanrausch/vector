@@ -23,7 +23,12 @@
       --radius: 16px;
     }
 
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-touch-callout: none;
+    }
+
     body {
       margin: 0;
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
@@ -31,6 +36,14 @@
       color: var(--text);
       padding-bottom: 84px;
       min-height: 100vh;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    input, select, textarea, [contenteditable="true"] {
+      user-select: text;
+      -webkit-user-select: text;
+      -webkit-touch-callout: default;
     }
 
     header {
@@ -83,6 +96,14 @@
       gap: 8px;
     }
 
+    label.field-label {
+      display: block;
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+      font-weight: 600;
+    }
+
     input, select, textarea {
       width: 100%;
       background: var(--surface-2);
@@ -93,10 +114,10 @@
       font-size: 0.95rem;
       outline: none;
     }
-    input:focus, select:focus { border-color: var(--accent); }
+    input:focus, select:focus, textarea:focus { border-color: var(--accent); }
 
-    .row { display: flex; gap: 8px; align-items: center; }
-    .row > * { flex: 1; }
+    .row { display: flex; gap: 8px; align-items: flex-end; }
+    .row > * { flex: 1; min-width: 0; }
 
     button {
       background: var(--surface-2);
@@ -158,6 +179,26 @@
     .task-title { font-size: 0.94rem; font-weight: 500; word-break: break-word; }
     .task-title.done { text-decoration: line-through; color: var(--muted); }
     .task-meta { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+    .task-actions { display: flex; gap: 4px; flex-shrink: 0; }
+
+    .cat-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .cat-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      font-size: 0.8rem;
+    }
+    .cat-pill button {
+      border: none;
+      background: transparent;
+      padding: 0 2px;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
 
     .progress-bar {
       width: 100%;
@@ -268,6 +309,28 @@
     .nav-btn.active { color: var(--accent); background: var(--accent-soft); }
     .nav-icon { font-size: 1.15rem; line-height: 1; }
 
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      width: 100%;
+      max-width: 460px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+    }
+
     .muted { color: var(--muted); font-size: 0.82rem; }
     .mt-8 { margin-top: 8px; }
     .mb-8 { margin-bottom: 8px; }
@@ -284,26 +347,27 @@
 </header>
 
 <main>
-  <!-- TAB 1: INBOX -->
+  <!-- TAB 1: BRAINDUMP -->
   <section id="tab-inbox" class="tab-view active">
     <div class="card">
-      <div class="card-title">Schneller Braindump (ohne Tageszwang)</div>
+      <div class="card-title">Braindump</div>
       <input type="text" id="taskInput" placeholder="Was liegt an?" />
       <div class="row mt-8">
-        <select id="taskCategory">
-          <option value="Alltag">Alltags-Kram</option>
-          <option value="Sport">Sport & Gesundheit</option>
-          <option value="Lesen">Lesen & Lernen</option>
-          <option value="Projekt">Projekt / Handwerk</option>
-        </select>
-        <input type="date" id="taskReminder" title="Optionaler Reminder" />
+        <div>
+          <label class="field-label" for="taskDate">Datum</label>
+          <input type="date" id="taskDate" />
+        </div>
+        <div>
+          <label class="field-label" for="taskTime">Uhrzeit</label>
+          <input type="time" id="taskTime" />
+        </div>
       </div>
-      <button class="btn-primary mt-8" style="width:100%" onclick="addTask()">+ Zur Inbox hinzufügen</button>
+      <button class="btn-primary mt-8" style="width:100%" onclick="addTask()">+ Hinzufügen</button>
     </div>
 
     <div class="card">
       <div class="card-title">
-        <span>Offene Aufgaben</span>
+        <span>Offen</span>
         <span class="chip" id="openTaskCount">0</span>
       </div>
       <div id="taskList"></div>
@@ -313,41 +377,63 @@
   <!-- TAB 2: ROUTINEN & KATEGORIEN -->
   <section id="tab-routines" class="tab-view">
     <div class="card">
-      <div class="card-title">Neue Routine / Ziel anlegen</div>
+      <div class="card-title">Neue Routine</div>
       <input type="text" id="routineTitle" placeholder="z. B. Lesen, Sport, Holzprojekt" />
       <div class="row mt-8">
-        <select id="routineCat">
-          <option value="Sport">Sport & Gesundheit</option>
-          <option value="Lesen">Lesen & Lernen</option>
-          <option value="Projekt">Projekt / Handwerk</option>
-          <option value="Alltag">Alltag</option>
-        </select>
-        <select id="routineType">
-          <option value="time">Zeit pro Woche (Min.)</option>
-          <option value="count">Einheiten pro Woche (x)</option>
-        </select>
+        <div>
+          <label class="field-label" for="routineCat">Kategorie</label>
+          <select id="routineCat"></select>
+        </div>
+        <div>
+          <label class="field-label" for="routineType">Einheit</label>
+          <select id="routineType" onchange="updateRoutineHints()">
+            <option value="time">Minuten / Woche</option>
+            <option value="count">Einheiten / Woche</option>
+          </select>
+        </div>
       </div>
       <div class="row mt-8">
-        <input type="number" id="routineTarget" min="1" value="120" placeholder="Wochenziel" />
-        <input type="number" id="routineMinStep" min="1" value="10" placeholder="Mini-Einstieg (Min.)" />
+        <div>
+          <label class="field-label" for="routineTarget" id="routineTargetLabel">Wochenziel (Min.)</label>
+          <input type="number" id="routineTarget" min="1" value="120" />
+        </div>
+        <div>
+          <label class="field-label" for="routineMinStep" id="routineStepLabel">Schnell-Schritt (Min.)</label>
+          <input type="number" id="routineMinStep" min="1" value="10" />
+        </div>
       </div>
-      <button class="btn-primary mt-8" style="width:100%" onclick="addRoutine()">+ Routine speichern</button>
+      <button class="btn-primary mt-8" style="width:100%" onclick="addRoutine()">+ Speichern</button>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Kategorien</div>
+      <div class="row">
+        <input type="text" id="newCategoryInput" placeholder="Neue Kategorie" />
+        <button class="btn-sm btn-primary" style="flex:0 0 auto; height:40px;" onclick="addCategory()">+</button>
+      </div>
+      <div class="cat-pills" id="categoryManager"></div>
     </div>
 
     <div id="routineList"></div>
   </section>
 
-  <!-- TAB 3: FOKUS TIMER -->
+  <!-- TAB 3: FOKUS -->
   <section id="tab-focus" class="tab-view">
     <div class="card">
       <div class="card-title">Fokus-Session</div>
       <select id="focusTarget" class="mb-8"></select>
       <div class="row">
-        <select id="timerMode" onchange="changeTimerMode()">
-          <option value="pomodoro">Pomodoro (Countdown)</option>
-          <option value="stopwatch">Stoppuhr (Count-up)</option>
-        </select>
-        <input type="number" id="pomodoroMins" min="1" max="180" value="25" onchange="changeTimerMode()" />
+        <div>
+          <label class="field-label" for="timerMode">Modus</label>
+          <select id="timerMode" onchange="changeTimerMode()">
+            <option value="pomodoro">Countdown</option>
+            <option value="stopwatch">Stoppuhr</option>
+          </select>
+        </div>
+        <div>
+          <label class="field-label" for="pomodoroMins">Dauer (Min.)</label>
+          <input type="number" id="pomodoroMins" min="1" max="180" value="25" onchange="changeTimerMode()" />
+        </div>
       </div>
 
       <div class="timer-wrap">
@@ -366,16 +452,16 @@
 
       <div class="row">
         <button class="btn-primary" id="btnStartPause" onclick="toggleTimer()">Start</button>
-        <button class="btn-indigo" onclick="finishAndLogSession()">Abschließen & Loggen</button>
+        <button class="btn-indigo" onclick="finishAndLogSession()">Loggen</button>
       </div>
       <div class="row mt-8">
-        <button class="btn-sm" onclick="startQuickEntry(10)">10 Min. Mini-Einstieg</button>
-        <button class="btn-sm btn-danger" onclick="resetTimer()">Zurücksetzen</button>
+        <button class="btn-sm" onclick="startQuickEntry(10)">10 Min.</button>
+        <button class="btn-sm btn-danger" onclick="resetTimer()">Reset</button>
       </div>
     </div>
 
     <div class="card">
-      <div class="card-title">Zuletzt geloggt (Done-Logbuch)</div>
+      <div class="card-title">Logbuch</div>
       <div id="recentLogs"></div>
     </div>
   </section>
@@ -385,48 +471,55 @@
     <div class="stat-grid">
       <div class="stat-box">
         <div class="stat-val" id="statWeekTime">0 Min</div>
-        <div class="stat-lbl">Diese Woche investiert</div>
+        <div class="stat-lbl">Diese Woche</div>
       </div>
       <div class="stat-box">
         <div class="stat-val" id="statTotalTime">0 Std</div>
-        <div class="stat-lbl">Gesamt aufgebaut</div>
+        <div class="stat-lbl">Gesamt</div>
       </div>
       <div class="stat-box">
         <div class="stat-val" id="statHitRate">0%</div>
-        <div class="stat-lbl">Routinen-Zielquote (Woche)</div>
+        <div class="stat-lbl">Zielquote</div>
       </div>
       <div class="stat-box">
         <div class="stat-val" id="statDoneTasks">0</div>
-        <div class="stat-lbl">Erledigte Todos gesamt</div>
+        <div class="stat-lbl">Erledigt</div>
       </div>
     </div>
 
     <div class="card">
-      <div class="card-title">Zeit nach Kategorie (diese Woche)</div>
+      <div class="card-title">Kategorien (Woche)</div>
       <div id="categoryBars"></div>
     </div>
 
     <div class="card">
-      <div class="card-title">Daten & Backup</div>
+      <div class="card-title">Backup</div>
       <div class="row">
         <button onclick="exportData()">JSON Export</button>
-        <button class="btn-danger" onclick="resetAllData()">Alles zurücksetzen</button>
+        <button class="btn-danger" onclick="resetAllData()">Reset</button>
       </div>
-    </div>
-
-    <div class="card">
-      <div class="card-title">Reminder & Benachrichtigungen</div>
-      <button class="btn-primary" style="width:100%" onclick="enableNotifications()">
-        Benachrichtigungen aktivieren
-      </button>
-      <div class="muted mt-8" id="notifStatus">Status: noch nicht aktiviert</div>
     </div>
   </section>
 </main>
 
+<!-- EDIT MODAL -->
+<div class="modal-backdrop" id="editModal" onclick="closeModalOnBackdrop(event)">
+  <div class="modal-card">
+    <div class="card-title">
+      <span id="modalTitle">Bearbeiten</span>
+      <button class="btn-sm" onclick="closeModal()">×</button>
+    </div>
+    <div id="modalBody"></div>
+    <div class="row mt-8">
+      <button class="btn-primary" onclick="saveModal()">Speichern</button>
+      <button onclick="closeModal()">Abbrechen</button>
+    </div>
+  </div>
+</div>
+
 <nav class="bottom-nav">
   <button class="nav-btn active" data-tab="inbox" onclick="switchTab('inbox')">
-    <span class="nav-icon">📥</span><span>Inbox</span>
+    <span class="nav-icon">📥</span><span>Braindump</span>
   </button>
   <button class="nav-btn" data-tab="routines" onclick="switchTab('routines')">
     <span class="nav-icon">🎯</span><span>Routinen</span>
@@ -440,8 +533,9 @@
 </nav>
 
 <script>
-  const STORAGE_KEY = 'vector_v1_data';
+  const STORAGE_KEY = 'vector_v2_data';
   const CIRCUMFERENCE = 2 * Math.PI * 52;
+  const firedReminders = new Set();
 
   function getISOWeekKey(date = new Date()) {
     const d = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
@@ -465,8 +559,9 @@
 
   function defaultData() {
     return {
+      categories: ['Sport', 'Lesen', 'Projekt', 'Alltag'],
       tasks: [
-        { id: 't1', title: 'Steuerbelege kurz sortieren', category: 'Alltag', reminder: '', done: false, createdAt: Date.now() }
+        { id: 't1', title: 'Steuerbelege sortieren', reminderDate: '', reminderTime: '', done: false, createdAt: Date.now() }
       ],
       routines: [
         { id: 'r1', title: 'Lesen', category: 'Lesen', type: 'time', target: 120, minStep: 10 },
@@ -476,16 +571,45 @@
     };
   }
 
-  let data = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null') || defaultData();
+  function loadData() {
+    const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+    if (!raw) return defaultData();
+    return {
+      categories: Array.isArray(raw.categories) && raw.categories.length ? raw.categories : ['Sport', 'Lesen', 'Projekt', 'Alltag'],
+      tasks: Array.isArray(raw.tasks) ? raw.tasks.map(t => ({
+        id: t.id,
+        title: t.title,
+        reminderDate: t.reminderDate ?? t.reminder ?? '',
+        reminderTime: t.reminderTime ?? '',
+        done: Boolean(t.done),
+        createdAt: t.createdAt || Date.now()
+      })) : [],
+      routines: Array.isArray(raw.routines) ? raw.routines : [],
+      logs: Array.isArray(raw.logs) ? raw.logs : []
+    };
+  }
+
+  let data = loadData();
   function save() {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
   }
 
-  // Timer state (timestamp-based so screen lock won't break it)
+  // Timer state
   let timerRunning = false;
   let timerStartTs = null;
   let timerAccumMs = 0;
   let timerInterval = null;
+
+  // Modal state
+  let modalState = null;
+
+  function escapeHtml(str) {
+    return String(str ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
 
   function switchTab(name) {
     document.querySelectorAll('.tab-view').forEach(el => el.classList.remove('active'));
@@ -496,21 +620,33 @@
     renderAll();
   }
 
+  function updateRoutineHints() {
+    const type = document.getElementById('routineType').value;
+    document.getElementById('routineTargetLabel').textContent = type === 'time' ? 'Wochenziel (Min.)' : 'Wochenziel (x)';
+    document.getElementById('routineStepLabel').textContent = type === 'time' ? 'Schnell-Schritt (Min.)' : 'Schnell-Schritt (Min./x)';
+  }
+
+  // Braindump
   function addTask() {
     const input = document.getElementById('taskInput');
     const title = input.value.trim();
     if (!title) return;
+    const reminderDate = document.getElementById('taskDate').value;
+    const reminderTime = document.getElementById('taskTime').value;
+
     data.tasks.unshift({
       id: 't_' + Date.now(),
       title,
-      category: document.getElementById('taskCategory').value,
-      reminder: document.getElementById('taskReminder').value,
+      reminderDate,
+      reminderTime: reminderDate ? reminderTime : '',
       done: false,
       createdAt: Date.now()
     });
     input.value = '';
-    document.getElementById('taskReminder').value = '';
+    document.getElementById('taskDate').value = '';
+    document.getElementById('taskTime').value = '';
     save();
+    if (reminderDate) requestNotificationPermissionSilent();
     renderAll();
   }
 
@@ -528,26 +664,50 @@
     renderAll();
   }
 
-  function focusTask(title, category, routineId = null) {
+  function focusTask(title, routineId = null) {
     switchTab('focus');
     const sel = document.getElementById('focusTarget');
     if (routineId) {
       sel.value = `routine:${routineId}`;
     } else {
-      sel.value = `task:${title}|${category}`;
+      sel.value = `task:${title}`;
     }
   }
 
+  // Categories
+  function addCategory() {
+    const input = document.getElementById('newCategoryInput');
+    const name = input.value.trim();
+    if (!name || data.categories.includes(name)) return;
+    data.categories.push(name);
+    input.value = '';
+    save();
+    renderAll();
+  }
+
+  function deleteCategory(name) {
+    if (data.categories.length <= 1) return;
+    const fallback = data.categories.find(c => c !== name) || 'Alltag';
+    data.categories = data.categories.filter(c => c !== name);
+    data.routines.forEach(r => { if (r.category === name) r.category = fallback; });
+    data.logs.forEach(l => { if (l.category === name) l.category = fallback; });
+    save();
+    renderAll();
+  }
+
+  // Routines
   function addRoutine() {
     const title = document.getElementById('routineTitle').value.trim();
     if (!title) return;
+    const category = document.getElementById('routineCat').value || data.categories[0];
     const type = document.getElementById('routineType').value;
     const target = Math.max(1, parseInt(document.getElementById('routineTarget').value || '1', 10));
     const minStep = Math.max(1, parseInt(document.getElementById('routineMinStep').value || '10', 10));
+
     data.routines.push({
       id: 'r_' + Date.now(),
       title,
-      category: document.getElementById('routineCat').value,
+      category,
       type,
       target,
       minStep
@@ -565,7 +725,7 @@
       title: r.title,
       category: r.category,
       routineId: r.id,
-      minutes: minutes,
+      minutes,
       count: 1,
       weekKey: getISOWeekKey(),
       ts: Date.now()
@@ -580,7 +740,162 @@
     renderAll();
   }
 
-  // Timer Logic
+  // Logs
+  function deleteLog(id) {
+    data.logs = data.logs.filter(x => x.id !== id);
+    save();
+    renderAll();
+  }
+
+  // Edit Modal
+  function openEditModal(type, id) {
+    const modal = document.getElementById('editModal');
+    const titleEl = document.getElementById('modalTitle');
+    const bodyEl = document.getElementById('modalBody');
+    modalState = { type, id };
+
+    if (type === 'task') {
+      const t = data.tasks.find(x => x.id === id);
+      if (!t) return;
+      titleEl.textContent = 'Eintrag bearbeiten';
+      bodyEl.innerHTML = `
+        <label class="field-label">Titel</label>
+        <input type="text" id="editTaskTitle" value="${escapeHtml(t.title)}" />
+        <div class="row mt-8">
+          <div>
+            <label class="field-label">Datum</label>
+            <input type="date" id="editTaskDate" value="${escapeHtml(t.reminderDate)}" />
+          </div>
+          <div>
+            <label class="field-label">Uhrzeit</label>
+            <input type="time" id="editTaskTime" value="${escapeHtml(t.reminderTime)}" />
+          </div>
+        </div>
+      `;
+    } else if (type === 'routine') {
+      const r = data.routines.find(x => x.id === id);
+      if (!r) return;
+      titleEl.textContent = 'Routine bearbeiten';
+      bodyEl.innerHTML = `
+        <label class="field-label">Name</label>
+        <input type="text" id="editRoutineTitle" value="${escapeHtml(r.title)}" />
+        <div class="row mt-8">
+          <div>
+            <label class="field-label">Kategorie</label>
+            <select id="editRoutineCat">
+              ${data.categories.map(c => `<option value="${escapeHtml(c)}" ${c === r.category ? 'selected' : ''}>${escapeHtml(c)}</option>`).join('')}
+            </select>
+          </div>
+          <div>
+            <label class="field-label">Einheit</label>
+            <select id="editRoutineType">
+              <option value="time" ${r.type === 'time' ? 'selected' : ''}>Minuten / Woche</option>
+              <option value="count" ${r.type === 'count' ? 'selected' : ''}>Einheiten / Woche</option>
+            </select>
+          </div>
+        </div>
+        <div class="row mt-8">
+          <div>
+            <label class="field-label">Wochenziel</label>
+            <input type="number" id="editRoutineTarget" min="1" value="${r.target}" />
+          </div>
+          <div>
+            <label class="field-label">Schnell-Schritt</label>
+            <input type="number" id="editRoutineStep" min="1" value="${r.minStep}" />
+          </div>
+        </div>
+      `;
+    } else if (type === 'log') {
+      const l = data.logs.find(x => x.id === id);
+      if (!l) return;
+      titleEl.textContent = 'Logbuch-Eintrag bearbeiten';
+      bodyEl.innerHTML = `
+        <label class="field-label">Titel</label>
+        <input type="text" id="editLogTitle" value="${escapeHtml(l.title)}" />
+        <div class="row mt-8">
+          <div>
+            <label class="field-label">Kategorie</label>
+            <select id="editLogCat">
+              ${data.categories.map(c => `<option value="${escapeHtml(c)}" ${c === l.category ? 'selected' : ''}>${escapeHtml(c)}</option>`).join('')}
+            </select>
+          </div>
+          <div>
+            <label class="field-label">Minuten</label>
+            <input type="number" id="editLogMins" min="1" value="${l.minutes}" />
+          </div>
+          <div>
+            <label class="field-label">Einheiten</label>
+            <input type="number" id="editLogCount" min="0" value="${l.count ?? 1}" />
+          </div>
+        </div>
+      `;
+    } else if (type === 'category') {
+      titleEl.textContent = 'Kategorie umbenennen';
+      bodyEl.innerHTML = `
+        <label class="field-label">Name</label>
+        <input type="text" id="editCatName" value="${escapeHtml(id)}" />
+      `;
+    }
+
+    modal.classList.add('open');
+  }
+
+  function saveModal() {
+    if (!modalState) return;
+    const { type, id } = modalState;
+
+    if (type === 'task') {
+      const t = data.tasks.find(x => x.id === id);
+      const title = document.getElementById('editTaskTitle').value.trim();
+      if (t && title) {
+        t.title = title;
+        t.reminderDate = document.getElementById('editTaskDate').value;
+        t.reminderTime = t.reminderDate ? document.getElementById('editTaskTime').value : '';
+        if (t.reminderDate) requestNotificationPermissionSilent();
+      }
+    } else if (type === 'routine') {
+      const r = data.routines.find(x => x.id === id);
+      const title = document.getElementById('editRoutineTitle').value.trim();
+      if (r && title) {
+        r.title = title;
+        r.category = document.getElementById('editRoutineCat').value;
+        r.type = document.getElementById('editRoutineType').value;
+        r.target = Math.max(1, parseInt(document.getElementById('editRoutineTarget').value || '1', 10));
+        r.minStep = Math.max(1, parseInt(document.getElementById('editRoutineStep').value || '10', 10));
+      }
+    } else if (type === 'log') {
+      const l = data.logs.find(x => x.id === id);
+      const title = document.getElementById('editLogTitle').value.trim();
+      if (l && title) {
+        l.title = title;
+        l.category = document.getElementById('editLogCat').value;
+        l.minutes = Math.max(1, parseInt(document.getElementById('editLogMins').value || '1', 10));
+        l.count = Math.max(0, parseInt(document.getElementById('editLogCount').value || '0', 10));
+      }
+    } else if (type === 'category') {
+      const nextName = document.getElementById('editCatName').value.trim();
+      if (nextName && nextName !== id && !data.categories.includes(nextName)) {
+        data.categories = data.categories.map(c => c === id ? nextName : c);
+        data.routines.forEach(r => { if (r.category === id) r.category = nextName; });
+        data.logs.forEach(l => { if (l.category === id) l.category = nextName; });
+      }
+    }
+
+    save();
+    closeModal();
+    renderAll();
+  }
+
+  function closeModal() {
+    modalState = null;
+    document.getElementById('editModal').classList.remove('open');
+  }
+
+  function closeModalOnBackdrop(e) {
+    if (e.target.id === 'editModal') closeModal();
+  }
+
+  // Timer
   function getElapsedMs() {
     return timerAccumMs + (timerRunning && timerStartTs ? (Date.now() - timerStartTs) : 0);
   }
@@ -591,13 +906,14 @@
   }
 
   function toggleTimer() {
+    requestNotificationPermissionSilent();
     const btn = document.getElementById('btnStartPause');
     const lbl = document.getElementById('timerStateLabel');
     if (!timerRunning) {
       timerRunning = true;
       timerStartTs = Date.now();
       btn.textContent = 'Pause';
-      lbl.textContent = 'Fokus läuft…';
+      lbl.textContent = 'Läuft…';
       timerInterval = setInterval(updateTimerDisplay, 250);
     } else {
       timerAccumMs += Date.now() - timerStartTs;
@@ -605,7 +921,7 @@
       timerRunning = false;
       clearInterval(timerInterval);
       btn.textContent = 'Weiter';
-      lbl.textContent = 'Pausiert';
+      lbl.textContent = 'Pause';
       updateTimerDisplay();
     }
   }
@@ -641,8 +957,8 @@
       progress = Math.min(1, elapsed / targetMs);
       if (elapsed >= targetMs && timerRunning) {
         toggleTimer();
-        document.getElementById('timerStateLabel').textContent = 'Fertig! Jetzt loggen';
-        sendLocalNotification('Vector Fokus fertig', 'Zeit, deine Session zu loggen.');
+        document.getElementById('timerStateLabel').textContent = 'Fertig';
+        sendLocalNotification('Vector', 'Fokus-Session beendet.');
       }
     } else {
       progress = (elapsed % 3600000) / 3600000;
@@ -658,8 +974,8 @@
   function finishAndLogSession() {
     const elapsedMin = Math.max(1, Math.round(getElapsedMs() / 60000));
     const val = document.getElementById('focusTarget').value;
-    let title = 'Freie Fokus-Session';
-    let category = 'Alltag';
+    let title = 'Fokus-Session';
+    let category = data.categories[0] || 'Alltag';
     let routineId = null;
 
     if (val.startsWith('routine:')) {
@@ -667,9 +983,7 @@
       const r = data.routines.find(x => x.id === routineId);
       if (r) { title = r.title; category = r.category; }
     } else if (val.startsWith('task:')) {
-      const parts = val.replace('task:', '').split('|');
-      title = parts[0];
-      category = parts[1] || 'Alltag';
+      title = val.replace('task:', '');
     }
 
     data.logs.unshift({
@@ -696,7 +1010,7 @@
   }
 
   function resetAllData() {
-    if (!confirm('Wirklich alle lokalen Daten löschen?')) return;
+    if (!confirm('Alle lokalen Daten löschen?')) return;
     localStorage.removeItem(STORAGE_KEY);
     data = defaultData();
     save();
@@ -707,27 +1021,45 @@
     const currentWeek = getISOWeekKey();
     document.getElementById('weekBadge').textContent = currentWeek;
 
-    // 1. Inbox
+    // Category selects
+    const routineCatSel = document.getElementById('routineCat');
+    const prevCat = routineCatSel.value;
+    routineCatSel.innerHTML = data.categories.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+    if (data.categories.includes(prevCat)) routineCatSel.value = prevCat;
+
+    document.getElementById('categoryManager').innerHTML = data.categories.map(c => `
+      <span class="cat-pill">
+        <span onclick="openEditModal('category', '${escapeHtml(c).replace(/'/g, "\\'")}')" style="cursor:pointer">${escapeHtml(c)}</span>
+        ${data.categories.length > 1 ? `<button onclick="deleteCategory('${escapeHtml(c).replace(/'/g, "\\'")}')" title="Löschen">×</button>` : ''}
+      </span>
+    `).join('');
+
+    // 1. Braindump
     const taskList = document.getElementById('taskList');
     const openCount = data.tasks.filter(t => !t.done).length;
     document.getElementById('openTaskCount').textContent = openCount;
     const sortedTasks = [...data.tasks].sort((a, b) => Number(a.done) - Number(b.done));
-    taskList.innerHTML = sortedTasks.length ? sortedTasks.map(t => `
-      <div class="task-item">
-        <button class="task-check ${t.done ? 'done' : ''}" onclick="toggleTask('${t.id}')">${t.done ? '✓' : ''}</button>
-        <div class="task-body">
-          <div class="task-title ${t.done ? 'done' : ''}">${t.title}</div>
-          <div class="task-meta">
-            <span class="chip">${t.category}</span>
-            ${t.reminder ? `<span class="chip chip-amber">⏰ ${t.reminder}</span>` : ''}
+    taskList.innerHTML = sortedTasks.length ? sortedTasks.map(t => {
+      const reminderLabel = t.reminderDate
+        ? `${escapeHtml(t.reminderDate)}${t.reminderTime ? ' · ' + escapeHtml(t.reminderTime) : ''}`
+        : '';
+      return `
+        <div class="task-item">
+          <button class="task-check ${t.done ? 'done' : ''}" onclick="toggleTask('${t.id}')">${t.done ? '✓' : ''}</button>
+          <div class="task-body">
+            <div class="task-title ${t.done ? 'done' : ''}">${escapeHtml(t.title)}</div>
+            ${reminderLabel ? `<div class="task-meta"><span class="chip chip-amber">⏰ ${reminderLabel}</span></div>` : ''}
+          </div>
+          <div class="task-actions">
+            ${!t.done ? `<button class="btn-sm" onclick="focusTask('${escapeHtml(t.title).replace(/'/g, "\\'")}')">⏱️</button>` : ''}
+            <button class="btn-sm" onclick="openEditModal('task', '${t.id}')">✎</button>
+            <button class="btn-sm btn-danger" onclick="deleteTask('${t.id}')">×</button>
           </div>
         </div>
-        ${!t.done ? `<button class="btn-sm" onclick="focusTask('${t.title.replace(/'/g, "\\'")}', '${t.category}')">⏱️</button>` : ''}
-        <button class="btn-sm btn-danger" onclick="deleteTask('${t.id}')">×</button>
-      </div>
-    `).join('') : '<div class="muted">Keine Aufgaben in der Inbox.</div>';
+      `;
+    }).join('') : '<div class="muted">Leer.</div>';
 
-    // 2. Routinen (with 4-week consistency & cumulative totals)
+    // 2. Routines
     const weekKeys = getLastNWeekKeys(4);
     const routineList = document.getElementById('routineList');
     let routinesHitThisWeek = 0;
@@ -755,15 +1087,15 @@
       return `
         <div class="card">
           <div class="card-title">
-            <span>${r.title} <span class="chip">${r.category}</span></span>
+            <span>${escapeHtml(r.title)} <span class="chip">${escapeHtml(r.category)}</span></span>
             <span class="chip ${curVal >= r.target ? 'chip-green' : ''}">${curVal} / ${r.target} ${unit}</span>
           </div>
           <div class="progress-bar">
             <div class="progress-fill" style="width:${pct}%"></div>
           </div>
           <div class="muted">
-            Gesamt aufgebaut: <strong>${(totalMins / 60).toFixed(1)} Std.</strong> (${totalCount} Einheiten) ·
-            Konsistenz: <strong>${weeksHitCount}/4 Wochen</strong> im Ziel
+            Gesamt: <strong>${(totalMins / 60).toFixed(1)} Std.</strong> (${totalCount}x) ·
+            <strong>${weeksHitCount}/4 Wochen</strong>
           </div>
           <div class="mini-bars">
             ${wkValues.map((v, idx) => {
@@ -777,8 +1109,9 @@
             }).join('')}
           </div>
           <div class="row mt-8">
-            <button class="btn-sm btn-primary" onclick="quickLogRoutine('${r.id}', ${r.minStep})">+${r.type === 'time' ? r.minStep + ' Min.' : '1x'} loggen</button>
-            <button class="btn-sm btn-indigo" onclick="focusTask('${r.title.replace(/'/g, "\\'")}', '${r.category}', '${r.id}')">Fokus starten</button>
+            <button class="btn-sm btn-primary" onclick="quickLogRoutine('${r.id}', ${r.minStep})">+${r.type === 'time' ? r.minStep + ' Min.' : '1x'}</button>
+            <button class="btn-sm btn-indigo" onclick="focusTask('${escapeHtml(r.title).replace(/'/g, "\\'")}', '${r.id}')">Fokus</button>
+            <button class="btn-sm" style="flex:0" onclick="openEditModal('routine', '${r.id}')">✎</button>
             <button class="btn-sm btn-danger" style="flex:0" onclick="deleteRoutine('${r.id}')">×</button>
           </div>
         </div>
@@ -789,28 +1122,33 @@
     const focusSel = document.getElementById('focusTarget');
     const prevVal = focusSel.value;
     focusSel.innerHTML = [
-      `<option value="free">Freie Fokus-Session</option>`,
-      ...data.routines.map(r => `<option value="routine:${r.id}">Routine: ${r.title} (${r.category})</option>`),
-      ...data.tasks.filter(t => !t.done).map(t => `<option value="task:${t.title}|${t.category}">Todo: ${t.title}</option>`)
+      `<option value="free">Freie Session</option>`,
+      ...data.routines.map(r => `<option value="routine:${r.id}">${escapeHtml(r.title)} (${escapeHtml(r.category)})</option>`),
+      ...data.tasks.filter(t => !t.done).map(t => `<option value="task:${escapeHtml(t.title)}">${escapeHtml(t.title)}</option>`)
     ].join('');
     if ([...focusSel.options].some(o => o.value === prevVal)) focusSel.value = prevVal;
 
-    // Recent Logs
+    // 4. Logbuch
     const recentLogs = document.getElementById('recentLogs');
-    recentLogs.innerHTML = data.logs.slice(0, 6).length ? data.logs.slice(0, 6).map(l => `
+    recentLogs.innerHTML = data.logs.slice(0, 12).length ? data.logs.slice(0, 12).map(l => `
       <div class="task-item">
         <div class="task-body">
-          <div class="task-title">${l.title}</div>
+          <div class="task-title">${escapeHtml(l.title)}</div>
           <div class="task-meta">
-            <span class="chip">${l.category}</span>
+            <span class="chip">${escapeHtml(l.category)}</span>
             <span class="chip chip-green">${l.minutes} Min.</span>
-            <span class="chip">${l.weekKey.split('-')[1]}</span>
+            <span class="chip">${l.count ?? 1}x</span>
+            <span class="chip">${escapeHtml(l.weekKey.split('-')[1])}</span>
           </div>
         </div>
+        <div class="task-actions">
+          <button class="btn-sm" onclick="openEditModal('log', '${l.id}')">✎</button>
+          <button class="btn-sm btn-danger" onclick="deleteLog('${l.id}')">×</button>
+        </div>
       </div>
-    `).join('') : '<div class="muted">Noch keine Sessions geloggt.</div>';
+    `).join('') : '<div class="muted">Noch keine Einträge.</div>';
 
-    // 4. Stats
+    // 5. Stats
     const wkLogs = data.logs.filter(l => l.weekKey === currentWeek);
     const wkMins = wkLogs.reduce((s, l) => s + l.minutes, 0);
     const totalMinsAll = data.logs.reduce((s, l) => s + l.minutes, 0);
@@ -821,8 +1159,7 @@
     document.getElementById('statHitRate').textContent = `${hitRate}%`;
     document.getElementById('statDoneTasks').textContent = data.tasks.filter(t => t.done).length;
 
-    const cats = ['Sport', 'Lesen', 'Projekt', 'Alltag'];
-    const catTotals = cats.map(c => ({
+    const catTotals = data.categories.map(c => ({
       name: c,
       mins: wkLogs.filter(l => l.category === c).reduce((s, l) => s + l.minutes, 0)
     }));
@@ -830,29 +1167,24 @@
     document.getElementById('categoryBars').innerHTML = catTotals.map(c => `
       <div class="mb-8">
         <div class="row" style="justify-content:space-between; font-size:0.82rem;">
-          <span>${c.name}</span><span class="muted">${c.mins} Min.</span>
+          <span>${escapeHtml(c.name)}</span><span class="muted">${c.mins} Min.</span>
         </div>
         <div class="progress-bar"><div class="progress-fill" style="width:${Math.round((c.mins / maxCat) * 100)}%; background: var(--indigo);"></div></div>
       </div>
     `).join('');
   }
 
-  // Service Worker registrieren (nur über HTTPS oder localhost aktiv)
+  // Service Worker
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
       navigator.serviceWorker.register('./sw.js').catch(() => {});
     });
   }
 
-  function enableNotifications() {
-    if (!('Notification' in window)) {
-      document.getElementById('notifStatus').textContent = 'Wird von diesem Browser nicht unterstützt.';
-      return;
+  function requestNotificationPermissionSilent() {
+    if ('Notification' in window && Notification.permission === 'default') {
+      Notification.requestPermission().catch(() => {});
     }
-    Notification.requestPermission().then((perm) => {
-      document.getElementById('notifStatus').textContent =
-        perm === 'granted' ? 'Aktiv ✅' : 'Abgelehnt ❌';
-    });
   }
 
   function sendLocalNotification(title, body) {
@@ -868,25 +1200,26 @@
   }
 
   function checkDueReminders() {
-    const today = new Date().toISOString().slice(0, 10);
-    const due = data.tasks.filter((t) => !t.done && t.reminder === today);
-    if (due.length > 0) {
-      sendLocalNotification(
-        'Vector Reminder',
-        due.length === 1 ? due[0].title : `${due.length} Aufgaben sind heute fällig.`
-      );
-    }
+    const now = new Date();
+    const pad = n => String(n).padStart(2, '0');
+    const today = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+    const nowHm = `${pad(now.getHours())}:${pad(now.getMinutes())}`;
+
+    data.tasks.forEach(t => {
+      if (t.done || t.reminderDate !== today) return;
+      if (t.reminderTime && t.reminderTime > nowHm) return;
+      const key = `${t.id}_${t.reminderDate}_${t.reminderTime || 'day'}`;
+      if (firedReminders.has(key)) return;
+      firedReminders.add(key);
+      sendLocalNotification('Vector', t.title);
+    });
   }
 
-  if ('Notification' in window) {
-    const s = document.getElementById('notifStatus');
-    if (Notification.permission === 'granted') s.textContent = 'Aktiv ✅';
-    else if (Notification.permission === 'denied') s.textContent = 'Abgelehnt ❌';
-  }
-
+  updateRoutineHints();
   updateTimerDisplay();
   renderAll();
   checkDueReminders();
+  setInterval(checkDueReminders, 30000);
 </script>
 </body>
 </html>
