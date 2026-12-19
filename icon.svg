@@ -1,4 +1,42 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" rx="112" fill="#0f1115" />
-  <path d="M136 164l120 208 120-208h-58l-62 112-62-112z" fill="#10b981" />
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024" role="img" aria-labelledby="title desc">
+  <title id="title">Vektor App Icon</title>
+  <desc id="desc">A minimal geometric V formed by two flowing vector paths that converge on a luminous focus point, set against a deep blue background.</desc>
+  <defs>
+    <linearGradient id="background" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#111C2C"/>
+      <stop offset="1" stop-color="#1C3042"/>
+    </linearGradient>
+    <linearGradient id="vector" x1="0.13" y1="0.05" x2="0.88" y2="0.92">
+      <stop offset="0" stop-color="#A8F0D1"/>
+      <stop offset="0.52" stop-color="#7AD9D0"/>
+      <stop offset="1" stop-color="#87BFFF"/>
+    </linearGradient>
+    <radialGradient id="focusGlow" cx="50%" cy="69%" r="34%">
+      <stop offset="0" stop-color="#70E6C3" stop-opacity="0.28"/>
+      <stop offset="1" stop-color="#70E6C3" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="softGlow" x="-100%" y="-100%" width="300%" height="300%">
+      <feGaussianBlur stdDeviation="22"/>
+    </filter>
+  </defs>
+
+  <!-- App tile -->
+  <rect x="0" y="0" width="1024" height="1024" rx="224" fill="url(#background)"/>
+  <rect x="1.5" y="1.5" width="1021" height="1021" rx="222.5" fill="url(#focusGlow)"/>
+  <rect x="18" y="18" width="988" height="988" rx="208" fill="none" stroke="#FFFFFF" stroke-opacity="0.055" stroke-width="3"/>
+
+  <!-- A pair of paths gathering into one point: ideas become focused attention. -->
+  <path d="M 284 286 C 356 405, 430 565, 512 713 C 594 565, 668 405, 740 286"
+        fill="none" stroke="#6FE1C0" stroke-opacity="0.18" stroke-width="112" stroke-linecap="round" stroke-linejoin="round" filter="url(#softGlow)"/>
+  <path d="M 284 286 C 356 405, 430 565, 512 713 C 594 565, 668 405, 740 286"
+        fill="none" stroke="url(#vector)" stroke-width="66" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Input nodes -->
+  <circle cx="284" cy="286" r="31" fill="#142638" stroke="#A8F0D1" stroke-width="13"/>
+  <circle cx="740" cy="286" r="31" fill="#142638" stroke="#87BFFF" stroke-width="13"/>
+
+  <!-- Focus point -->
+  <circle cx="512" cy="713" r="76" fill="#122638" stroke="#7DE4C7" stroke-opacity="0.22" stroke-width="16"/>
+  <circle cx="512" cy="713" r="48" fill="#B5F1D8"/>
+  <circle cx="512" cy="713" r="17" fill="#173246"/>
 </svg>
