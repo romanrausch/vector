@@ -2,10 +2,18 @@
   "name": "Vector",
   "short_name": "Vector",
   "description": "Capture · Align · Focus · Log – ohne Tages- oder Uhrzeit-Zwang",
-  "start_url": "./index.html",
+  "start_url": "./",
+  "scope": "./",
   "display": "standalone",
   "background_color": "#0f1115",
   "theme_color": "#0f1115",
   "orientation": "portrait",
-  "icons": []
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
 }
